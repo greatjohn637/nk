@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Summary | Mom Provisions</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">Mom Provisions</div>
+  <nav>
+    <a href="order.html">Back to Products</a>
+  </nav>
+</header>
+
+<section class="page-title">
+  <h2>Booking Summary</h2>
+  <p>Review your booked items below. You can remove items or cancel the entire booking.</p>
+</section>
+
+<section id="summary" class="summary-container">
+  <!-- JS will fill booked items here -->
+</section>
+
+<div class="buttons-container">
+  <a id="whatsappLink" class="whatsapp-btn" target="_blank" href="#">
+    Send Booking on WhatsApp
+  </a>
+
+  <button id="cancelOrderBtn" class="cancel-btn">
+    Cancel Entire Booking
+  </button>
+</div>
+
+<script>
+let summary = document.getElementById("summary");
+let whatsappLink = document.getElementById("whatsappLink");
+let cancelBtn = document.getElementById("cancelOrderBtn");
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function renderSummary() {
+    summary.innerHTML = "";
+    let total = 0;
+    let msg = "Hello, I would like to book the following items:%0A";
+
+    if(cart.length === 0){
+        summary.innerHTML = "<p>Your booking is empty. Go back to products to add items.</p>";
+        whatsappLink.href = "#";
+        whatsappLink.style.pointerEvents = "none";
+        return;
+    }
+
+    cart.forEach((item, index) => {
+        total += item.price;
+
+        let div = document.createElement("div");
+        div.className = "summary-card";
+        div.innerHTML = `
+            <div class="summary-item-left">
+                <img src="${item.image}" alt="${item.name}" class="summary-thumb">
+                <span class="item-name">${item.name}</span>
+            </div>
+            <div class="summary-item-right">
+                <span class="item-price">₦${item.price}</span>
+                <button class="remove-btn" data-index="${index}">Remove</button>
+            </div>
+        `;
+        summary.appendChild(div);
+
+        msg += `- ${item.name} (₦${item.price})%0A`;
+    });
+
+    msg += `%0ATotal Estimate: ₦${total}%0APlease confirm delivery details.`;
+
+    let phone = "2347057167143"; // Your mom's number
+
+cart.forEach((item, index) => {
+    total += item.price;
+    msg += `- ${item.name} (₦${item.price})\n`; // Use \n instead of %0A here
+});
+
+// Add total
+msg += `\nTotal Estimate: ₦${total}\nPlease confirm delivery details.`;
+
+// Encode the message for WhatsApp
+let encodedMsg = encodeURIComponent(msg);
+
+// Set the link
+whatsappLink.href = `https://wa.me/${+2347057167143}?text=${encodedMsg}`;
+whatsappLink.style.pointerEvents = "auto"; // enable click
+
+}
+
+
+// Cancel entire booking
+cancelBtn.addEventListener("click", function() {
+    if (confirm("Are you sure you want to cancel your entire booking?")) {
+        cart = [];
+        localStorage.removeItem("cart");
+        renderSummary();
+    }
+});
+
+// Initial render
+renderSummary();
+</script>
+</body>
+</html>
